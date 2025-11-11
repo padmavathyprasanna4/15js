@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Response Logger</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      font-size: 1em;
+    }
+    #logs {
+      margin-top: 20px;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+    }
+    .log-entry {
+      margin-bottom: 10px;
+      padding: 5px;
+      border-bottom: 1px solid #eee;
+    }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h1>API Response Logger</h1>
+
+  <button id="fetchBtn">Fetch API Data</button>
+  <button id="clearBtn">Clear Logs</button>
+
+  <div id="logs"></div>
+
+  <script>
+    const fetchBtn = document.getElementById('fetchBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const logsDiv = document.getElementById('logs');
+
+    const API_URL = "https://api.publicapis.org/entries"; // Example public API
+
+    // Load logs from LocalStorage on page load
+    window.onload = () => {
+      displayLogs();
+    };
+
+    // Fetch API data and log responses
+    fetchBtn.addEventListener('click', async () => {
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        const data = await response.json();
+        
+        logResponse('success', `Fetched ${data.count} entries successfully`);
+        displayLogs();
+      } catch (error) {
+        logResponse('error', error.message);
+        displayLogs();
+      }
+    });
+
+    // Clear logs
+    clearBtn.addEventListener('click', () => {
+      localStorage.removeItem('apiLogs');
+      logsDiv.innerHTML = '';
+    });
+
+    // Function to log API responses
+    function logResponse(type, message) {
+      const logs = JSON.parse(localStorage.getItem('apiLogs')) || [];
+      const timestamp = new Date().toLocaleString();
+      logs.push({ type, message, timestamp });
+      localStorage.setItem('apiLogs', JSON.stringify(logs));
+    }
+
+    // Function to display logs
+    function displayLogs() {
+      const logs = JSON.parse(localStorage.getItem('apiLogs')) || [];
+      logsDiv.innerHTML = logs.map(log => `
+        <div class="log-entry ${log.type}">
+          <strong>[${log.timestamp}]</strong> - ${log.type.toUpperCase()}: ${log.message}
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

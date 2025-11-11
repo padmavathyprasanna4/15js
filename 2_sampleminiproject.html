@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debugging Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      margin: 30px;
+    }
+    .container {
+      max-width: 600px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #2563eb;
+      margin-bottom: 15px;
+    }
+    #errorList {
+      background: #fee2e2;
+      padding: 10px;
+      border-radius: 6px;
+      color: #b91c1c;
+    }
+    button {
+      margin-top: 15px;
+      padding: 8px 14px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e40af;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2> Debugging Dashboard</h2>
+  <div id="errorList">No errors logged yet.</div>
+  <button id="simulateError">Simulate Error</button>
+  <button id="clearLog">Clear Log</button>
+</div>
+
+<script>
+  // ✅ Function to log errors to console and localStorage
+  function logError(message) {
+    console.error("Error Logged:", message); // show in browser console
+
+    // Retrieve existing logs from localStorage
+    let existingLogs = JSON.parse(localStorage.getItem("errorLogs")) || [];
+    existingLogs.push({ message, time: new Date().toLocaleString() });
+
+    // Save updated log array
+    localStorage.setItem("errorLogs", JSON.stringify(existingLogs));
+
+    // Update UI
+    displayErrors();
+  }
+
+  // ✅ Display errors on the web page
+  function displayErrors() {
+    const errorList = document.getElementById("errorList");
+    const logs = JSON.parse(localStorage.getItem("errorLogs")) || [];
+
+    if (logs.length === 0) {
+      errorList.innerHTML = "No errors logged yet.";
+      return;
+    }
+
+    errorList.innerHTML = logs
+      .map(log => `<div>🛑 <strong>${log.message}</strong><br><small>${log.time}</small></div>`)
+      .join("<hr>");
+  }
+
+  // ✅ Simulate an error (for testing)
+  document.getElementById("simulateError").addEventListener("click", () => {
+    try {
+      let x = undefined;
+      console.log(x.toUpperCase()); // this will throw a TypeError
+    } catch (error) {
+      logError(error.message);
+    }
+  });
+
+  // ✅ Clear logs
+  document.getElementById("clearLog").addEventListener("click", () => {
+    localStorage.removeItem("errorLogs");
+    displayErrors();
+  });
+
+  // ✅ Load existing logs on page load
+  displayErrors();
+</script>
+
+</body>
+</html>
